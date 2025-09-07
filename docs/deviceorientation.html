@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>DeviceOrientation Test</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        padding: 2rem;
+      }
+      .box {
+        width: 150px;
+        height: 150px;
+        background: tomato;
+        transform-origin: center;
+        transition: transform 0.2s;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>기기 방향 테스트</h1>
+    <div class="box" id="box"></div>
+    <p id="output">기기를 움직여보세요.</p>
+
+    <script>
+      const box = document.getElementById('box');
+      const output = document.getElementById('output');
+
+      window.addEventListener('deviceorientation', event => {
+        const { alpha, beta, gamma } = event;
+
+        output.textContent = `alpha: ${alpha?.toFixed(1)}, beta: ${beta?.toFixed(1)}, gamma: ${gamma?.toFixed(1)}`;
+
+        // 예: Y축 기준 회전 (좌우 기울이기)
+        box.style.transform = `rotateY(${gamma}deg) rotateX(${beta}deg)`;
+      });
+    </script>
+  </body>
+</html>
