@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DeviceMotion 테스트</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        padding: 2rem;
+      }
+      #log {
+        margin-top: 1rem;
+        font-size: 1.2rem;
+        white-space: pre;
+      }
+    </style>
+  </head>
+  <body>
+    <button id="start">센서 권한 요청 및 시작</button>
+    <div id="log">센서 데이터 대기 중...</div>
+
+    <script>
+      const log = document.getElementById('log');
+
+      document.getElementById('start').addEventListener('click', () => {
+        if (
+          typeof DeviceMotionEvent !== 'undefined' &&
+          typeof DeviceMotionEvent.requestPermission === 'function'
+        ) {
+          // iOS Safari (권한 요청 필요)
+          DeviceMotionEvent.requestPermission()
+            .then(response => {
+              if (response === 'granted') {
+                log.innerText = '권한 허용됨, 센서 시작';
+                listenMotion();
+              } else {
+                log.innerText = '센서 권한이 거부되었습니다.';
+              }
+            })
+            .catch(e => {
+              log.innerText = '권한 요청 실패: ' + e;
+            });
+        } else {
+          // Android, PC 등
+          log.innerText = '센서 시작 중...';
+          listenMotion();
+        }
+      });
+
+      function listenMotion() {
+        window.addEventListener('devicemotion', e => {
+          const acc = e.accelerationIncludingGravity;
+          if (acc) {
+            log.innerText = `X: ${acc.x?.toFixed(2)}\nY: ${acc.y?.toFixed(2)}\nZ: ${acc.z?.toFixed(2)}`;
+          } else {
+            log.innerText = '가속도 데이터 없음';
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
